@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ton métier idéal avec Jeff Satur - FLE A2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Montserrat:wght@700&display=swap');
+
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #ec4899;
+            --bg-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 600px;
+            background: #000;
+            border-radius: 30px;
+            box-shadow: 0 0 60px rgba(139, 92, 246, 0.3);
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .background-layer {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.9)), 
+                        url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&q=80&w=1200');
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+        }
+
+        .character-container {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 90%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .character-img {
+            max-height: 100%;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.5));
+            transition: all 0.5s ease-in-out;
+            mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+        }
+
+        .dialogue-box {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            right: 30px;
+            height: 175px;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 55px 35px 25px 35px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+        }
+
+        .name-tag {
+            position: absolute;
+            top: -20px;
+            left: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 8px 35px;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+            z-index: 20;
+        }
+
+        .choices-container {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 75%;
+            z-index: 50;
+            max-height: 65%;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            color: var(--bg-dark);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .choice-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        #dialogue-text {
+            color: #fff;
+            line-height: 1.5;
+            font-size: 1.05rem;
+        }
+
+        .trans {
+            color: var(--secondary);
+            font-style: italic;
+            font-size: 0.9em;
+            margin-left: 4px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+
+        #progress-inner {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        .bounce-arrow {
+            position: absolute;
+            bottom: 15px;
+            right: 25px;
+            color: var(--primary);
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="progress-bar"><div id="progress-inner"></div></div>
+    <div class="background-layer"></div>
+
+    <div class="character-container">
+        <img id="jeff-image" 
+             src="https://i5.walmartimages.com/seo/Jeff-Satur-White-Coat-Half-Body-Buddy-Cutout_b94c9849-0482-44b7-80dd-99406ad51c37.63be16f89878c240972e6fde09d45c85.png?odnHeight=2000&odnWidth=2000&odnBg=FFFFFF$0" 
+             alt="Jeff Satur" 
+             class="character-img"
+             onerror="this.style.display='none'; document.getElementById('jeff-fallback').classList.remove('hidden');">
+        
+        <div id="jeff-fallback" class="hidden">
+            <svg width="400" height="500" viewBox="0 0 200 300">
+                <path d="M50 300 Q100 250 150 300 L150 120 Q100 100 50 120 Z" fill="rgba(139, 92, 246, 0.3)"/>
+                <circle cx="100" cy="70" r="45" fill="rgba(139, 92, 246, 0.5)"/>
+            </svg>
+        </div>
+    </div>
+
+    <div id="choices" class="choices-container hidden"></div>
+
+    <div id="dialogue-box" class="dialogue-box" onclick="game.next()">
+        <div id="name-tag" class="name-tag">Jeff Satur</div>
+        <div id="dialogue-text" class="fade-in"></div>
+        <div class="bounce-arrow">▼</div>
+    </div>
+</div>
+
+<script>
+    const scores = {
+        social: 0,   
+        creatif: 0,  
+        nature: 0,   
+        bureau: 0,   
+        humour: 0    
+    };
+
+    const gameState = {
+        currentScene: 'intro',
+        step: 0,
+        isFinished: false,
+        finalMetier: null
+    };
+
+    const story = {
+        intro: {
+            dialogues: [
+                "Salut ! Ravi <span class='trans'>(ยินดีที่ได้พบ)</span> de te voir. Je suis Jeff Satur.",
+                "Tu me connais ?"
+            ],
+            choices: [
+                { text: "Non, je ne te connais pas", nextScene: 'react_non_connais' },
+                { text: "Oui, je sais qui tu es, tu es le mari de mon professeur", nextScene: 'react_oui_connais' }
+            ]
+        },
+        react_non_connais: { dialogues: ["Demande des informations sur moi à Tawan alors !"], nextScene: 'intro_test' },
+        react_oui_connais: { dialogues: ["Oui, c'est exact ! Bravo !"], nextScene: 'intro_test' },
+        intro_test: {
+            dialogues: [
+                "Bienvenue dans mon univers <span class='trans'>(จักรวาล)</span> créatif.",
+                "Aujourd'hui, je vais t'aider à découvrir <span class='trans'>(ค้นพบ)</span> ton futur métier.",
+                "C'est parti ?"
+            ],
+            choices: [
+                { text: "Oui, c'est parti !", nextScene: 'q1' },
+                { text: "Je suis un peu nerveux <span class='trans'>(ประหม่า)</span>.", nextScene: 'q1' }
+            ]
+        },
+        q1: {
+            dialogues: [
+                "Pour moi, la musique est une façon d'aider les gens.",
+                "Toi aussi, tu aimes parler et avoir un contact humain ?"
+            ],
+            choices: [
+                { text: "Oui, j'adore ça !", type: 'social', nextScene: 'react_contact_oui' },
+                { text: "Je préfère le calme.", type: 'bureau', nextScene: 'react_contact_non' }
+            ]
+        },
+        react_contact_oui: { dialogues: ["C'est merveilleux. L'empathie <span class='trans'>(ความเห็นอกเห็นใจ)</span> est un point fort <span class='trans'>(จุดแข็ง)</span>."], nextScene: 'q_travail_pref' },
+        react_contact_non: { dialogues: ["Je comprends. Le silence <span class='trans'>(ความเงียบ)</span> est parfait pour réfléchir."], nextScene: 'q_travail_pref' },
+
+        q_travail_pref: {
+            dialogues: ["Tu préfères travailler..."],
+            choices: [
+                { text: "seul(e)", type: 'bureau', nextScene: 'react_seul' },
+                { text: "en équipe <span class='trans'>(เป็นทีม)</span>", type: 'social', nextScene: 'react_equipe' },
+                { text: "avec des étudiant(e)s", type: 'social', nextScene: 'react_etudiants' },
+                { text: "avec des client(e)s", type: 'social', nextScene: 'react_clients' }
+            ]
+        },
+        react_seul: { dialogues: ["Moi aussi, j'aime être seul pour composer <span class='trans'>(แต่งเพลง)</span>."], nextScene: 'q_faculte' },
+        react_equipe: { dialogues: ["C'est super ! L'énergie du groupe est très importante."], nextScene: 'q_faculte' },
+        react_etudiants: { dialogues: ["Oh, tu aimes partager tes connaissances ? C'est noble <span class='trans'>(น่านับถือ)</span>."], nextScene: 'q_faculte' },
+        react_clients: { dialogues: ["Tu as le sens du service <span class='trans'>(จิตใจรักการบริการ)</span>. C'est une belle qualité."], nextScene: 'q_faculte' },
+
+        q_faculte: {
+            dialogues: ["Parlons de tes études. Quelle est ta faculté ?"],
+            choices: [
+                { text: "Faculté des Humanités", type: 'creatif', nextScene: 'react_humanites' },
+                { text: "Faculté des Sciences", type: 'nature', nextScene: 'react_sciences' },
+                { text: "Faculté de Médecine", type: 'social', nextScene: 'react_medecine' },
+                { text: "Faculté de Droit", type: 'social', nextScene: 'react_droit' }
+            ]
+        },
+        react_humanites: { dialogues: ["Oh, la même faculté que mon mari Tawan ! Vous avez sûrement des points communs <span class='trans'>(สิ่งที่เหมือนกัน)</span>."], nextScene: 'q_matiere' },
+        react_sciences: { dialogues: ["Les sciences ? Tu as l'esprit logique, j'aime ça."], nextScene: 'q_matiere' },
+        react_medecine: { dialogues: ["Médecine... tu veux sauver des vies. Tu as tout mon respect."], nextScene: 'q_matiere' },
+        react_droit: { dialogues: ["Le droit <span class='trans'>(นิติศาสตร์)</span> demande beaucoup de rigueur. Impressionnant !"], nextScene: 'q_matiere' },
+
+        q_matiere: {
+            dialogues: ["Quelle était ta matière préférée au lycée ?"],
+            choices: [
+                { text: "Le thaï", type: 'creatif', nextScene: 'react_thai' },
+                { text: "Les mathématiques", type: 'bureau', nextScene: 'react_maths' },
+                { text: "Le sport", type: 'nature', nextScene: 'react_sport' },
+                { text: "Les sciences", type: 'nature', nextScene: 'react_sciences_lycee' }
+            ]
+        },
+        react_thai: { dialogues: ["La langue thaïe est très poétique <span class='trans'>(เหมือนบทกวี)</span>."], nextScene: 'q_mineure' },
+        react_maths: { dialogues: ["Les chiffres ne mentent jamais."], nextScene: 'q_mineure' },
+        react_sport: { dialogues: ["C'est bon pour l'esprit et le corps !"], nextScene: 'q_mineure' },
+        react_sciences_lycee: { dialogues: ["La curiosité scientifique est une grande qualité."], nextScene: 'q_mineure' },
+
+        q_mineure: {
+            dialogues: ["Tu étudies quelle langue en mineure <span class='trans'>(วิชาโท)</span> ?"],
+            choices: [
+                { text: "l'English", type: 'social', nextScene: 'react_langue' },
+                { text: "l'español", type: 'social', nextScene: 'react_langue' },
+                { text: "ພາສາລາວ", type: 'nature', nextScene: 'react_langue' },
+                { text: "日本語", type: 'creatif', nextScene: 'react_langue' },
+                { text: "ภาษาไทย", type: 'creatif', nextScene: 'react_langue' }
+            ]
+        },
+        react_langue: { dialogues: ["Apprendre une langue est le meilleur voyage pour l'esprit."], nextScene: 'q_difficile' },
+
+        q_difficile: {
+            dialogues: ["Quelle est la matière la plus difficile, selon toi ?"],
+            choices: [
+                { text: "Français IV", type: 'bureau', nextScene: 'react_fr4' },
+                { text: "Discussion", type: 'social', nextScene: 'react_discussion' },
+                { text: "Les cours mineurs (วิชาโท)", type: 'nature', nextScene: 'react_cours_min' },
+                { text: "La civilisation française", type: 'creatif', nextScene: 'react_civ' }
+            ]
+        },
+        react_fr4: { dialogues: ["Le Français IV est un grand défi, mais tu es capable !"], nextScene: 'q_grammaire' },
+        react_discussion: { dialogues: ["Parler une langue est un art. Ne sois pas timide !"], nextScene: 'q_grammaire' },
+        react_cours_min: { dialogues: ["C'est vrai, c'est beaucoup de travail supplémentaire."], nextScene: 'q_grammaire' },
+        react_civ: { dialogues: ["L'histoire et la culture sont fascinantes, n'est-ce pas ?"], nextScene: 'q_grammaire' },
+
+        q_grammaire: {
+            dialogues: ["Petit défi : Quel est le gérondif de \"croire\" ?"],
+            choices: [
+                { text: "croisse", nextScene: 'react_gram_faux' },
+                { text: "en croissant", nextScene: 'react_gram_faux' },
+                { text: "croirait", nextScene: 'react_gram_faux' },
+                { text: "en croyant", nextScene: 'react_gram_bon' }
+            ]
+        },
+        react_gram_faux: { 
+            dialogues: [
+                "Tu n'as pas appris tes leçons, c'est pas bien !", 
+                "Tu as écouté mes chansons au lieu de travailler, n'est-ce pas ?",
+                "<span class='trans'>(รูป Gérondif สร้างจาก 'en' + participe présent โดยนำคำกริยาที่ผันกับ nous ในปัจจุบันกาลมาตัด -ons แล้วเติม -ant ครับ เช่น nous croyons -> en croyant)</span>"
+            ], 
+            nextScene: 'q_grammaire_2' 
+        },
+        react_gram_bon: { dialogues: ["Bravo ! Tu as un bon professeur."], nextScene: 'q_grammaire_2' },
+
+        q_grammaire_2: {
+            dialogues: ["Complète : \"Si j'étais agriculteur, je ... des tomates.\""],
+            choices: [
+                { text: "cultivais", nextScene: 'react_gram_2_faux' },
+                { text: "cultivant", nextScene: 'react_gram_2_faux' },
+                { text: "cultiverais", nextScene: 'react_gram_2_bon' },
+                { text: "cultiverai", nextScene: 'react_gram_2_faux' }
+            ]
+        },
+        react_gram_2_faux: { 
+            dialogues: [
+                "Tu n'as pas appris tes leçons...", 
+                "<span class='trans'>(กฎ 'Si' clause: Si + Imparfait ต้องคู่กับ Conditionnel Présent ครับ เพื่อบอกเหตุการณ์สมมติในปัจจุบัน)</span>"
+            ], 
+            nextScene: 'q_preferences' 
+        },
+        react_gram_2_bon: { dialogues: ["Bravo ! Tu as un bon professeur."], nextScene: 'q_preferences' },
+
+        q_preferences: {
+            dialogues: ["Tu préfères..."],
+            choices: [
+                { text: "voyager", type: 'nature', nextScene: 'react_voyage' },
+                { text: "lire des livres", type: 'social', nextScene: 'react_lire' },
+                { text: "chanter des chansons", type: 'creatif', nextScene: 'react_chant' }
+            ]
+        },
+        react_voyage: { dialogues: ["Découvrir le monde est une aventure <span class='trans'>(การผจญภัย)</span> incroyable."], nextScene: 'q_notes' },
+        react_lire: { dialogues: ["Un livre est une porte vers un autre univers."], nextScene: 'q_notes' },
+        react_chant: { dialogues: ["Chanter ? On pourra peut-être faire un duo un jour !"], nextScene: 'q_notes' },
+
+        q_notes: {
+            dialogues: ["Tes notes sont en général..."],
+            choices: [
+                { text: "A ou B", type: 'bureau', nextScene: 'react_notes_ab' },
+                { text: "C ou D", type: 'nature', nextScene: 'react_notes_cd' },
+                { text: "C'est un secret", type: 'social', nextScene: 'react_notes_secret' },
+                { text: "C'est ton mari, Tawan, qui me donne des notes !", type: 'humour', nextScene: 'react_tawan_notes' }
+            ]
+        },
+        react_notes_ab: { dialogues: ["Tu es très sérieux/sérieuse."], nextScene: 'q_lieu' },
+        react_notes_cd: { dialogues: ["Les notes ne disent pas tout sur ton talent !"], nextScene: 'q_lieu' },
+        react_notes_secret: { dialogues: ["D'accord, je respecte ton jardin secret."], nextScene: 'q_lieu' },
+        react_tawan_notes: { dialogues: ["Haha ! Fais attention, il est très sévère <span class='trans'>(ดุ)</span> avec ses étudiants !"], nextScene: 'q_lieu' },
+
+        q_lieu: {
+            dialogues: ["Tu préfères travailler..."],
+            choices: [
+                { text: "Dans une entreprise", type: 'bureau', nextScene: 'react_entreprise' },
+                { text: "Dans une université", type: 'social', nextScene: 'react_fac' },
+                { text: "Dans un lieu touristique", type: 'creatif', nextScene: 'react_tourisme' }
+            ]
+        },
+        react_entreprise: { dialogues: ["Le monde des affaires demande beaucoup d'énergie."], nextScene: 'q_entreprise' },
+        react_fac: { dialogues: ["L'ambiance universitaire est stimulante <span class='trans'>(ที่ช่วยกระตุ้น)</span>."], nextScene: 'q_entreprise' },
+        react_tourisme: { dialogues: ["C'est l'idéal pour rencontrer des gens du monde entier !"], nextScene: 'q_entreprise' },
+
+        q_entreprise: {
+            dialogues: ["Quelle entreprise préfères-tu ?"],
+            choices: [
+                { text: "Louis Vuitton", type: 'creatif', nextScene: 'react_lv' },
+                { text: "Président", type: 'bureau', nextScene: 'react_pres' },
+                { text: "Ubisoft", type: 'humour', nextScene: 'react_ubi' },
+                { text: "Dior", type: 'creatif', nextScene: 'react_dior' }
+            ]
+        },
+        react_lv: { dialogues: ["Le luxe et l'élégance à la française !"], nextScene: 'q_utile' },
+        react_pres: { dialogues: ["Ah, le fromage ! Un grand classique."], nextScene: 'q_utile' },
+        react_ubi: { dialogues: ["La créativité numérique, j'adore ça."], nextScene: 'q_utile' },
+        react_dior: { dialogues: ["Dior est une icône. Tu as du goût !"], nextScene: 'q_utile' },
+
+        q_utile: {
+            dialogues: ["Veux-tu faire un métier utile à la société ?"],
+            choices: [
+                { text: "Je préfère être utile à la société", type: 'social', nextScene: 'react_utile' },
+                { text: "Je préfère être riche", type: 'bureau', nextScene: 'react_riche' },
+                { text: "Je préfère être célèbre", type: 'humour', nextScene: 'react_celebre' }
+            ]
+        },
+        react_utile: { dialogues: ["C'est une motivation noble. Tu as bon cœur."], nextScene: 'q_competence' },
+        react_riche: { dialogues: ["L'argent apporte la sécurité, je comprends."], nextScene: 'q_competence' },
+        react_celebre: { dialogues: ["La lumière des projecteurs... je connais ça !"], nextScene: 'q_competence' },
+
+        q_competence: {
+            dialogues: ["Quelle est ta principale compétence ?"],
+            choices: [
+                { text: "Utiliser des ordinateurs", type: 'bureau', nextScene: 'react_ordi' },
+                { text: "Parler en public", type: 'social', nextScene: 'react_public' },
+                { text: "Danser et chanter", type: 'creatif', nextScene: 'react_show' },
+                { text: "Traduire des textes", type: 'social', nextScene: 'react_trad' }
+            ]
+        },
+        react_ordi: { dialogues: ["Un outil très puissant pour le futur."], nextScene: 'q_aime_travail' },
+        react_public: { dialogues: ["Avoir de l'assurance est un grand atout !"], nextScene: 'q_aime_travail' },
+        react_show: { dialogues: ["Le spectacle est dans ton sang !"], nextScene: 'q_aime_travail' },
+        react_trad: { dialogues: ["Tu es un pont entre les cultures. C'est magique."], nextScene: 'q_aime_travail' },
+
+        q_aime_travail: {
+            dialogues: ["Aimes-tu travailler ?"],
+            choices: [
+                { text: "Oui, j'adore travailler", type: 'bureau', nextScene: 'react_aime_oui' },
+                { text: "Hmmm... peut-être", type: 'social', nextScene: 'react_aime_bof' },
+                { text: "J'aime le salaire mais pas le travail", type: 'humour', nextScene: 'react_aime_argent' },
+                { text: "Non, je déteste le capitalisme !", type: 'humour', nextScene: 'react_aime_non' }
+            ]
+        },
+        react_aime_oui: { dialogues: ["Quelle motivation ! C'est impressionnant."], nextScene: 'q_repos' },
+        react_aime_bof: { dialogues: ["C'est honnête. On travaille pour vivre, après tout."], nextScene: 'q_repos' },
+        react_aime_argent: { dialogues: ["Haha ! Au moins, tu es réaliste."], nextScene: 'q_repos' },
+        react_aime_non: { dialogues: ["La liberté avant tout ! Je respecte ça."], nextScene: 'q_repos' },
+
+        q_repos: {
+            dialogues: ["Quel serait ton jour de repos ?"],
+            choices: [
+                { text: "Aucun, je travaille tous les jours !", type: 'bureau', nextScene: 'react_repos_aucun' },
+                { text: "Le mardi (pas de Français IV !)", type: 'bureau', nextScene: 'react_repos_mardi' },
+                { text: "Le samedi (pour les séries BL)", type: 'humour', nextScene: 'react_repos_samedi' },
+                { text: "Le dimanche (car j'aime Tawan !)", type: 'humour', nextScene: 'react_repos_dimanche' }
+            ]
+        },
+        react_repos_aucun: { dialogues: ["Attention au burn-out ! Il faut se reposer."], nextScene: 'q_activite' },
+        react_repos_mardi: { dialogues: ["Haha ! Le Français IV te traumatise <span class='trans'>(ทำให้เสียขวัญ)</span> tant que ça ?"], nextScene: 'q_activite' },
+        react_repos_samedi: { dialogues: ["C'est important de se détendre devant une bonne série."], nextScene: 'q_activite' },
+        react_repos_dimanche: { dialogues: ["Tu ne peux pas l'aimer, car c'est déjà mon mari."], nextScene: 'q_activite' },
+
+        q_activite: {
+            dialogues: ["Quelle activité te rend le plus heureux / heureuse ?"],
+            choices: [
+                { text: "Cuisiner pour des amis", type: 'creatif', nextScene: 'react_cuisine' },
+                { text: "Faire de la magie", type: 'humour', nextScene: 'react_magie' },
+                { text: "Réparer des choses", type: 'nature', nextScene: 'react_repar' },
+                { text: "Dormir et se reposer", type: 'bureau', nextScene: 'react_dormir' }
+            ]
+        },
+        react_cuisine: { dialogues: ["Cuisiner est un art qui se partage."], nextScene: 'q_objet' },
+        react_magie: { dialogues: ["Tu aimes surprendre les gens, c'est génial !"], nextScene: 'q_objet' },
+        react_repar: { dialogues: ["Tu es une personne très débrouillarde <span class='trans'>(ที่เก่งในการแก้ปัญหา)</span>."], nextScene: 'q_objet' },
+        react_dormir: { dialogues: ["Le repos est nécessaire pour recharger ses batteries."], nextScene: 'q_objet' },
+
+        q_objet: {
+            dialogues: ["Quel est l'objet indispensable <span class='trans'>(ที่จำเป็นมาก)</span> ?"],
+            choices: [
+                { text: "Un instrument ou un micro", type: 'creatif', nextScene: 'react_result' },
+                { text: "Une voiture ou un scooter", type: 'nature', nextScene: 'react_result' },
+                { text: "Un dictionnaire ou un stylo", type: 'social', nextScene: 'react_result' },
+                { text: "Rien du tout !", type: 'bureau', nextScene: 'react_result' }
+            ]
+        },
+        react_result: { dialogues: ["Je vois... Laisse-moi réfléchir une seconde."], nextScene: 'result' },
+
+        result: {
+            dialogues: ["Hmm... Je réfléchis...", "Laisse-moi te dire quel est ton verdict..."],
+            isResultStep: true
+        }
+    };
+
+    const game = {
+        init() { this.renderScene(); },
+        updateProgress() {
+            const scenes = Object.keys(story);
+            const index = scenes.indexOf(gameState.currentScene);
+            if (index !== -1) {
+                const percent = (index / (scenes.length - 1)) * 100;
+                document.getElementById('progress-inner').style.width = percent + '%';
+            }
+        },
+        renderScene() {
+            const scene = story[gameState.currentScene];
+            if (!scene) return;
+            const textElement = document.getElementById('dialogue-text');
+            const choicesContainer = document.getElementById('choices');
+            choicesContainer.classList.add('hidden');
+            this.updateProgress();
+            if (scene.dialogues && scene.dialogues[gameState.step]) {
+                textElement.innerHTML = scene.dialogues[gameState.step];
+            }
+            textElement.classList.remove('fade-in');
+            void textElement.offsetWidth;
+            textElement.classList.add('fade-in');
+        },
+        next() {
+            if (gameState.isFinished) return;
+            const scene = story[gameState.currentScene];
+            if (!scene) return;
+            if (gameState.step < (scene.dialogues?.length || 0) - 1) {
+                gameState.step++;
+                this.renderScene();
+            } else {
+                if (scene.choices) {
+                    this.showChoices(scene.choices);
+                } else if (scene.isResultStep) {
+                    this.showFinalResult();
+                } else if (scene.nextScene) {
+                    gameState.currentScene = scene.nextScene;
+                    gameState.step = 0;
+                    this.renderScene();
+                }
+            }
+        },
+        showChoices(choices) {
+            const container = document.getElementById('choices');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+            choices.forEach(choice => {
+                const btn = document.createElement('div');
+                btn.className = 'choice-btn fade-in';
+                btn.innerHTML = choice.text;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (choice.type) scores[choice.type] += 10;
+                    gameState.currentScene = choice.nextScene;
+                    gameState.step = 0;
+                    this.renderScene();
+                };
+                container.appendChild(btn);
+            });
+        },
+        showFinalResult() {
+            if (gameState.isFinished) return;
+            let metier = "";
+            let description = "";
+            const maxType = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+
+            if (scores.humour >= 20 && scores.bureau < 10) {
+                const options = ["Sugar Daddy / Sugar Mommy", "Alien, aller travailler sur Mars", "Lady Gaga"];
+                metier = options[Math.floor(Math.random() * options.length)];
+                description = "Tu as une vision unique de la vie. Pourquoi travailler quand on peut être une icône ?";
+            } else if (maxType === 'social') {
+                const options = ["Vétérinaire", "Dentiste", "Professeur de français", "Coach à The Voice", "Vendeur(se) à Big C"];
+                metier = options[Math.floor(Math.random() * options.length)];
+                description = "Tu es une personne sociale et attentionnée. Aider les autres est ta vocation.";
+            } else if (maxType === 'creatif') {
+                const options = ["Styliste", "Designer de sites 18+", "Danseur(se) à Pattaya", "Cuisinier(e)", "Mannequin", "Peintre"];
+                metier = options[Math.floor(Math.random() * options.length)];
+                description = "Tu as une âme d'artiste sans limites. Ton talent créatif va conquérir le monde.";
+            } else if (maxType === 'nature') {
+                const options = ["Vétérinaire", "Footballeur(leuse)", "Chauffeur(euse) de Grab"];
+                metier = options[Math.floor(Math.random() * options.length)];
+                description = "Tu es toujours actif/active. La liberté et le mouvement sont tes passions.";
+            } else if (maxType === 'bureau') {
+                metier = "Pas de travail";
+                description = "Tu aimes le calme et le repos. Profite bien de ton temps libre loin du capitalisme !";
+            } else {
+                metier = "Professeur de français";
+                description = "Un métier noble pour partager tes connaissances.";
+            }
+
+            gameState.isFinished = true;
+            const textElement = document.getElementById('dialogue-text');
+            textElement.innerHTML = `<span class="text-pink-400 font-bold">Le verdict :</span> Ton métier idéal est <u>${metier}</u>.<br><br>${description}`;
+            const choicesContainer = document.getElementById('choices');
+            choicesContainer.innerHTML = '<div class="choice-btn" onclick="location.reload()">Recommencer</div>';
+            choicesContainer.classList.remove('hidden');
+        }
+    };
+    window.onload = () => game.init();
+</script>
+</body>
+</html>
